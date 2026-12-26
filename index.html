@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Name Bank — Personal Name Repository</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#151c2c',
+              925: '#0d1321',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom subtle scrollbars for dark mode */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d1321;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27324a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b4a6b;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Main Container -->
+  <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex-1 flex flex-col gap-6">
+
+    <!-- Header & Utility Actions -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-800/80">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-white">Name Bank</h1>
+          <p class="text-sm text-slate-400">Personal repository saved locally in your browser</p>
+        </div>
+      </div>
+
+      <!-- Utility Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnCopyAll" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-slate-900 border border-slate-700/80 text-slate-200 hover:bg-slate-800 hover:border-slate-600 transition active:scale-[0.98]">
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Copy All
+        </button>
+        <button id="btnExportJson" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-slate-900 border border-slate-700/80 text-slate-200 hover:bg-slate-800 hover:border-slate-600 transition active:scale-[0.98]">
+          <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export JSON
+        </button>
+        <button id="btnExportTxt" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-slate-900 border border-slate-700/80 text-slate-200 hover:bg-slate-800 hover:border-slate-600 transition active:scale-[0.98]">
+          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Export TXT
+        </button>
+        <button id="btnImportTrigger" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-slate-900 border border-slate-700/80 text-slate-200 hover:bg-slate-800 hover:border-slate-600 transition active:scale-[0.98]">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          Import
+        </button>
+        <input id="fileImport" type="file" accept=".json,.txt" class="hidden" />
+        <button id="btnResetDefaults" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-rose-950/40 border border-rose-900/60 text-rose-300 hover:bg-rose-900/40 hover:border-rose-700 transition active:scale-[0.98]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Summary Stats -->
+    <section class="grid grid-cols-3 gap-3 sm:gap-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Total Names</p>
+          <p id="statTotal" class="text-2xl sm:text-3xl font-bold text-white mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 hidden sm:flex">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+          </svg>
+        </div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wider text-emerald-400/90">Available</p>
+          <p id="statAvailable" class="text-2xl sm:text-3xl font-bold text-emerald-400 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 hidden sm:flex">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wider text-amber-400/90">Used</p>
+          <p id="statUsed" class="text-2xl sm:text-3xl font-bold text-amber-400 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 hidden sm:flex">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Add Name Form Card -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <form id="addNameForm" class="flex flex-col lg:flex-row gap-3">
+        <div class="flex-1 flex flex-col gap-1.5">
+          <label for="inputNames" class="text-xs font-medium text-slate-400">
+            Add Name(s) <span class="text-slate-500 font-normal">(separate multiple with commas or new lines — auto Title Case &amp; deduped)</span>
+          </label>
+          <textarea
+            id="inputNames"
+            rows="1"
+            placeholder="e.g. Lyra, Soren, Kaelen"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition resize-y min-h-[42px]"
+          ></textarea>
+        </div>
+        <div class="lg:w-72 flex flex-col gap-1.5">
+          <label for="inputNote" class="text-xs font-medium text-slate-400">
+            Optional Note / Tag
+          </label>
+          <input
+            id="inputNote"
+            type="text"
+            placeholder="e.g. Fantasy, short, protagonist..."
+            class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition h-[42px]"
+          />
+        </div>
+        <div class="flex items-end">
+          <button
+            type="submit"
+            class="w-full lg:w-auto inline-flex items-center justify-center gap-2 px-5 h-[42px] rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-md shadow-indigo-600/20 transition active:scale-[0.98] shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Add to Bank
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Search, Status Filter & Alphabet Filter -->
+    <section class="flex flex-col gap-4">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search names or notes..."
+            class="w-full rounded-xl bg-slate-900 border border-slate-800 pl-10 pr-9 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            aria-label="Clear search"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Status Toggle -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-900 border border-slate-800 shrink-0 self-start sm:self-auto" role="group" aria-label="Status Filter">
+          <button type="button" data-status="all" class="status-btn px-3.5 py-1.5 text-xs font-medium rounded-lg transition bg-indigo-600 text-white shadow-sm">
+            All
+          </button>
+          <button type="button" data-status="available" class="status-btn px-3.5 py-1.5 text-xs font-medium rounded-lg transition text-slate-400 hover:text-slate-200">
+            Available
+          </button>
+          <button type="button" data-status="used" class="status-btn px-3.5 py-1.5 text-xs font-medium rounded-lg transition text-slate-400 hover:text-slate-200">
+            Used
+          </button>
+        </div>
+      </div>
+
+      <!-- Alphabetical Filter Bar -->
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-2 overflow-x-auto">
+        <div id="alphabetBar" class="flex items-center gap-1 min-w-max">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Header -->
+    <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+      <span id="resultsCount">Showing 0 names</span>
+      <button id="btnClearFilters" type="button" class="hidden text-indigo-400 hover:text-indigo-300 font-medium transition">
+        Clear active filters
+      </button>
+    </div>
+
+    <!-- Names Grid -->
+    <main id="namesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pb-10">
+      <!-- Populated dynamically via JS -->
+    </main>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden flex-col items-center justify-center py-16 px-4 text-center bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl">
+      <div class="w-12 h-12 rounded-full bg-slate-800/80 flex items-center justify-center text-slate-400 mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+      </div>
+      <h3 class="text-sm font-semibold text-slate-200">No matching names found</h3>
+      <p class="text-xs text-slate-500 mt-1 max-w-xs">Try clearing your search or selecting a different letter filter, or add a new name above.</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 text-sm font-medium shadow-xl shadow-black/40">
+      <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toastMessage">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- Edit Note Modal -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-semibold text-white">Edit Note</h2>
+          <p id="editModalName" class="text-xs text-indigo-400 font-medium mt-0.5"></p>
+        </div>
+        <button id="editModalClose" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div>
+        <label for="editNoteInput" class="block text-xs font-medium text-slate-400 mb-1.5">Note or tag</label>
+        <textarea
+          id="editNoteInput"
+          rows="3"
+          placeholder="Add origin, vibe, or character note..."
+          class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition"
+        ></textarea>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="editModalCancel" type="button" class="px-4 py-2 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+          Cancel
+        </button>
+        <button id="editModalSave" type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 transition">
+          Save Note
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Custom replacement for confirm()) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl p-5 flex flex-col gap-4">
+      <div>
+        <h2 id="confirmTitle" class="text-base font-semibold text-white">Confirm Action</h2>
+        <p id="confirmMessage" class="text-sm text-slate-400 mt-1.5">Are you sure?</p>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="confirmCancel" type="button" class="px-4 py-2 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+          Cancel
+        </button>
+        <button id="confirmOk" type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'name_bank_repository_v1';
+
+      // Initial 36 names pre-populated alphabetically
+      const DEFAULT_NAMES = [
+        'Airi', 'Ame', 'Anne', 'Arabella', 'Asa', 'Astrid',
+        'Charmy', 'Dinn', 'Dona', 'Galadriel', 'Gin', 'Gote',
+        'Hugo', 'Ipsum', 'Joy', 'Kei', 'Klio', 'Lorem',
+        'Maru', 'Mereoleona', 'Mika', 'Milei', 'Mina', 'Miwa',
+        'Momo', 'Nanachi', 'Nila', 'Nilakandi', 'Noi', 'Olena',
+        'Ren', 'Sol', 'Toff', 'Vigo', 'Waterjun', 'Yaci'
+      ];
+
+      // Application State
+      let entries = [];
+      let activeLetter = 'ALL';
+      let activeStatus = 'all'; // 'all' | 'available' | 'used'
+      let searchQuery = '';
+      let editingId = null;
+      let confirmCallback = null;
+      let toastTimer = null;
+
+      // DOM References
+      const els = {
+        statTotal: document.getElementById('statTotal'),
+        statAvailable: document.getElementById('statAvailable'),
+        statUsed: document.getElementById('statUsed'),
+        addNameForm: document.getElementById('addNameForm'),
+        inputNames: document.getElementById('inputNames'),
+        inputNote: document.getElementById('inputNote'),
+        searchInput: document.getElementById('searchInput'),
+        clearSearchBtn: document.getElementById('clearSearchBtn'),
+        statusBtns: document.querySelectorAll('.status-btn'),
+        alphabetBar: document.getElementById('alphabetBar'),
+        resultsCount: document.getElementById('resultsCount'),
+        btnClearFilters: document.getElementById('btnClearFilters'),
+        namesGrid: document.getElementById('namesGrid'),
+        emptyState: document.getElementById('emptyState'),
+        btnCopyAll: document.getElementById('btnCopyAll'),
+        btnExportJson: document.getElementById('btnExportJson'),
+        btnExportTxt: document.getElementById('btnExportTxt'),
+        btnImportTrigger: document.getElementById('btnImportTrigger'),
+        fileImport: document.getElementById('fileImport'),
+        btnResetDefaults: document.getElementById('btnResetDefaults'),
+        toast: document.getElementById('toast'),
+        toastDot: document.getElementById('toastDot'),
+        toastMessage: document.getElementById('toastMessage'),
+        editModal: document.getElementById('editModal'),
+        editModalName: document.getElementById('editModalName'),
+        editNoteInput: document.getElementById('editNoteInput'),
+        editModalClose: document.getElementById('editModalClose'),
+        editModalCancel: document.getElementById('editModalCancel'),
+        editModalSave: document.getElementById('editModalSave'),
+        confirmModal: document.getElementById('confirmModal'),
+        confirmTitle: document.getElementById('confirmTitle'),
+        confirmMessage: document.getElementById('confirmMessage'),
+        confirmCancel: document.getElementById('confirmCancel'),
+        confirmOk: document.getElementById('confirmOk')
+      };
+
+      // --- Utility Helpers ---
+
+      function toTitleCase(str) {
+        return str
+          .trim()
+          .toLowerCase()
+          .split(/(\s+|-|')/)
+          .map(part => {
+            if (/^(\s+|-|')$/.test(part) || !part) return part;
+            return part.charAt(0).toUpperCase() + part.slice(1);
+          })
+          .join('');
+      }
+
+      function generateId() {
+        return 'nb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function sortEntries() {
+        entries.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+      }
+
+      function createDefaultEntries() {
+        return DEFAULT_NAMES.map(name => ({
+          id: generateId(),
+          name: toTitleCase(name),
+          note: '',
+          used: false,
+          createdAt: new Date().toISOString()
+        }));
+      }
+
+      function saveToStorage() {
+        try {
+          sortEntries();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        } catch (err) {
+          showToast('Failed to save to localStorage', 'error');
+        }
+      }
+
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            entries = createDefaultEntries();
+            saveToStorage();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            entries = parsed.map(item => ({
+              id: item.id || generateId(),
+              name: toTitleCase(String(item.name || '')),
+              note: String(item.note || ''),
+              used: Boolean(item.used),
+              createdAt: item.createdAt || new Date().toISOString()
+            })).filter(item => item.name.length > 0);
+            sortEntries();
+          } else {
+            entries = createDefaultEntries();
+            saveToStorage();
+          }
+        } catch (err) {
+          entries = createDefaultEntries();
+          saveToStorage();
+        }
+      }
+
+      function showToast(message, type = 'success') {
+        clearTimeout(toastTimer);
+        els.toastMessage.textContent = message;
+        els.toastDot.className = 'w-2 h-2 rounded-full ' + (
+          type === 'error' ? 'bg-rose-400' :
+          type === 'info' ? 'bg-indigo-400' :
+          type === 'warn' ? 'bg-amber-400' : 'bg-emerald-400'
+        );
+        els.toast.classList.remove('opacity-0', 'translate-y-2');
+        els.toast.classList.add('opacity-100', 'translate-y-0');
+        toastTimer = setTimeout(() => {
+          els.toast.classList.add('opacity-0', 'translate-y-2');
+          els.toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2400);
+      }
+
+      // Reliable clipboard copy compatible with iFrames
+      function copyText(text, successMsg) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          const copied = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (copied) {
+            showToast(successMsg || `Copied "${text}"`);
+          } else {
+            showToast('Could not copy text', 'error');
+          }
+        } catch (err) {
+          showToast('Clipboard copy failed', 'error');
+        }
+      }
+
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // --- Modal Controls ---
+
+      function openConfirm(title, message, onConfirm, confirmText = 'Confirm') {
+        els.confirmTitle.textContent = title;
+        els.confirmMessage.textContent = message;
+        els.confirmOk.textContent = confirmText;
+        confirmCallback = onConfirm;
+        els.confirmModal.classList.remove('hidden');
+        els.confirmModal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        els.confirmModal.classList.add('hidden');
+        els.confirmModal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      function openEditModal(entry) {
+        editingId = entry.id;
+        els.editModalName.textContent = entry.name;
+        els.editNoteInput.value = entry.note || '';
+        els.editModal.classList.remove('hidden');
+        els.editModal.classList.add('flex');
+        setTimeout(() => els.editNoteInput.focus(), 50);
+      }
+
+      function closeEditModal() {
+        els.editModal.classList.add('hidden');
+        els.editModal.classList.remove('flex');
+        editingId = null;
+      }
+
+      // --- Rendering ---
+
+      function renderStats() {
+        const total = entries.length;
+        const used = entries.filter(e => e.used).length;
+        const available = total - used;
+        els.statTotal.textContent = total;
+        els.statAvailable.textContent = available;
+        els.statUsed.textContent = used;
+      }
+
+      function renderAlphabetBar() {
+        const availableLetters = new Set(
+          entries.map(e => e.name.charAt(0).toUpperCase())
+        );
+
+        const letters = ['ALL', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+        els.alphabetBar.innerHTML = '';
+
+        letters.forEach(letter => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isAll = letter === 'ALL';
+          const hasNames = isAll ? entries.length > 0 : availableLetters.has(letter);
+          const isActive = activeLetter === letter;
+
+          btn.textContent = isAll ? 'All' : letter;
+          btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition shrink-0 ';
+
+          if (isActive) {
+            btn.className += 'bg-indigo-600 text-white shadow-sm';
+          } else if (hasNames) {
+            btn.className += 'text-slate-200 bg-slate-800/70 hover:bg-slate-700/80 border border-slate-700/50';
+          } else {
+            btn.className += 'text-slate-600 hover:text-slate-400 hover:bg-slate-800/40';
+          }
+
+          btn.addEventListener('click', () => {
+            activeLetter = letter;
+            renderAlphabetBar();
+            renderGrid();
+          });
+
+          els.alphabetBar.appendChild(btn);
+        });
+      }
+
+      function getFilteredEntries() {
+        const q = searchQuery.trim().toLowerCase();
+        return entries.filter(entry => {
+          if (activeStatus === 'available' && entry.used) return false;
+          if (activeStatus === 'used' && !entry.used) return false;
+          if (activeLetter !== 'ALL' && entry.name.charAt(0).toUpperCase() !== activeLetter) return false;
+          if (q) {
+            const nameMatch = entry.name.toLowerCase().includes(q);
+            const noteMatch = (entry.note || '').toLowerCase().includes(q);
+            if (!nameMatch && !noteMatch) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderGrid() {
+        const filtered = getFilteredEntries();
+        const hasFilters = activeLetter !== 'ALL' || activeStatus !== 'all' || searchQuery.trim() !== '';
+
+        els.resultsCount.textContent = `Showing ${filtered.length} of ${entries.length} ${entries.length === 1 ? 'name' : 'names'}`;
+        els.btnClearFilters.classList.toggle('hidden', !hasFilters);
+
+        if (filtered.length === 0) {
+          els.namesGrid.innerHTML = '';
+          els.emptyState.classList.remove('hidden');
+          els.emptyState.classList.add('flex');
+          return;
+        }
+
+        els.emptyState.classList.add('hidden');
+        els.emptyState.classList.remove('flex');
+        els.namesGrid.innerHTML = '';
+
+        filtered.forEach(entry => {
+          const card = document.createElement('article');
+          card.className = 'group relative flex flex-col justify-between gap-3 p-4 rounded-xl border transition-all duration-150 ' + (
+            entry.used
+              ? 'bg-slate-900/50 border-slate-800/80 hover:border-slate-700'
+              : 'bg-slate-900 border-slate-800 hover:border-indigo-500/50 hover:bg-slate-850'
+          );
+
+          // Top Row: Name + Status Toggle Pill
+          const topRow = document.createElement('div');
+          topRow.className = 'flex items-start justify-between gap-2';
+
+          const nameBtn = document.createElement('button');
+          nameBtn.type = 'button';
+          nameBtn.title = 'Click to copy name';
+          nameBtn.className = 'text-left text-base font-semibold tracking-tight transition truncate ' + (
+            entry.used ? 'text-slate-400 line-through decoration-slate-600' : 'text-white hover:text-indigo-300'
+          );
+          nameBtn.textContent = entry.name;
+          nameBtn.addEventListener('click', () => copyText(entry.name, `Copied "${entry.name}"`));
+
+          const statusBadge = document.createElement('button');
+          statusBadge.type = 'button';
+          statusBadge.title = entry.used ? 'Mark as Available' : 'Mark as Used';
+          statusBadge.className = 'shrink-0 px-2 py-0.5 rounded-full text-[11px] font-medium border transition active:scale-95 ' + (
+            entry.used
+              ? 'bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20'
+              : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
+          );
+          statusBadge.textContent = entry.used ? 'Used' : 'Available';
+          statusBadge.addEventListener('click', () => {
+            entry.used = !entry.used;
+            saveToStorage();
+            renderAll();
+            showToast(`"${entry.name}" marked as ${entry.used ? 'Used' : 'Available'}`, 'info');
+          });
+
+          topRow.appendChild(nameBtn);
+          topRow.appendChild(statusBadge);
+
+          // Middle: Note
+          const noteEl = document.createElement('p');
+          if (entry.note) {
+            noteEl.className = 'text-xs text-slate-400 leading-relaxed line-clamp-2';
+            noteEl.textContent = entry.note;
+          } else {
+            noteEl.className = 'text-xs text-slate-600 italic';
+            noteEl.textContent = 'No note';
+          }
+
+          // Bottom Row: Action Buttons
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center justify-between pt-2.5 border-t border-slate-800/80';
+
+          const letterTag = document.createElement('span');
+          letterTag.className = 'text-[10px] font-bold uppercase tracking-wider text-slate-500';
+          letterTag.textContent = entry.name.charAt(0).toUpperCase();
+
+          const btnGroup = document.createElement('div');
+          btnGroup.className = 'flex items-center gap-1';
+
+          // Copy button
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.title = 'Copy name';
+          copyBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition';
+          copyBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`;
+          copyBtn.addEventListener('click', () => copyText(entry.name, `Copied "${entry.name}"`));
+
+          // Edit Note button
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.title = 'Edit note';
+          editBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-indigo-300 hover:bg-slate-800 transition';
+          editBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>`;
+          editBtn.addEventListener('click', () => openEditModal(entry));
+
+          // Delete button
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.title = 'Delete name';
+          delBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-950/50 transition';
+          delBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
+          delBtn.addEventListener('click', () => {
+            openConfirm(
+              'Delete Name',
+              `Remove "${entry.name}" from your Name Bank?`,
+              () => {
+                entries = entries.filter(e => e.id !== entry.id);
+                saveToStorage();
+                renderAll();
+                showToast(`Deleted "${entry.name}"`, 'info');
+              },
+              'Delete'
+            );
+          });
+
+          btnGroup.appendChild(copyBtn);
+          btnGroup.appendChild(editBtn);
+          btnGroup.appendChild(delBtn);
+
+          actions.appendChild(letterTag);
+          actions.appendChild(btnGroup);
+
+          card.appendChild(topRow);
+          card.appendChild(noteEl);
+          card.appendChild(actions);
+
+          els.namesGrid.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        renderStats();
+        renderAlphabetBar();
+        renderGrid();
+      }
+
+      // --- Event Listeners ---
+
+      // Add Name(s) Form
+      els.addNameForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const raw = els.inputNames.value;
+        const note = els.inputNote.value.trim();
+
+        const rawList = raw
+          .split(/[\n,;]+/)
+          .map(s => s.trim())
+          .filter(Boolean);
+
+        if (rawList.length === 0) {
+          showToast('Please enter at least one name', 'warn');
+          els.inputNames.focus();
+          return;
+        }
+
+        const existingLower = new Set(entries.map(item => item.name.toLowerCase()));
+        let addedCount = 0;
+        let dupCount = 0;
+
+        rawList.forEach(token => {
+          const formatted = toTitleCase(token);
+          const key = formatted.toLowerCase();
+          if (existingLower.has(key)) {
+            dupCount++;
+            return;
+          }
+          existingLower.add(key);
+          entries.push({
+            id: generateId(),
+            name: formatted,
+            note,
+            used: false,
+            createdAt: new Date().toISOString()
+          });
+          addedCount++;
+        });
+
+        if (addedCount > 0) {
+          saveToStorage();
+          els.inputNames.value = '';
+          els.inputNote.value = '';
+          renderAll();
+          const msg = dupCount > 0
+            ? `Added ${addedCount} name(s) (${dupCount} duplicate skipped)`
+            : `Added ${addedCount} ${addedCount === 1 ? 'name' : 'names'} to bank`;
+          showToast(msg, 'success');
+        } else {
+          showToast(`All ${dupCount} name(s) already exist in your bank`, 'warn');
+        }
+      });
+
+      // Live Search
+      els.searchInput.addEventListener('input', e => {
+        searchQuery = e.target.value;
+        els.clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+        renderGrid();
+      });
+
+      els.clearSearchBtn.addEventListener('click', () => {
+        searchQuery = '';
+        els.searchInput.value = '';
+        els.clearSearchBtn.classList.add('hidden');
+        renderGrid();
+        els.searchInput.focus();
+      });
+
+      // Status Filter Buttons
+      els.statusBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeStatus = btn.dataset.status;
+          els.statusBtns.forEach(b => {
+            if (b === btn) {
+              b.className = 'status-btn px-3.5 py-1.5 text-xs font-medium rounded-lg transition bg-indigo-600 text-white shadow-sm';
+            } else {
+              b.className = 'status-btn px-3.5 py-1.5 text-xs font-medium rounded-lg transition text-slate-400 hover:text-slate-200';
+            }
+          });
+          renderGrid();
+        });
+      });
+
+      // Clear Active Filters
+      els.btnClearFilters.addEventListener('click', () => {
+        activeLetter = 'ALL';
+        activeStatus = 'all';
+        searchQuery = '';
+        els.searchInput.value = '';
+        els.clearSearchBtn.classList.add('hidden');
+        els.statusBtns.forEach(b => {
+          if (b.dataset.status === 'all') {
+            b.className = 'status-btn px-3.5 py-1.5 text-xs font-medium rounded-lg transition bg-indigo-600 text-white shadow-sm';
+          } else {
+            b.className = 'status-btn px-3.5 py-1.5 text-xs font-medium rounded-lg transition text-slate-400 hover:text-slate-200';
+          }
+        });
+        renderAll();
+      });
+
+      // Copy All Visible Names
+      els.btnCopyAll.addEventListener('click', () => {
+        const list = getFilteredEntries().map(e => e.name);
+        if (list.length === 0) {
+          showToast('No names to copy', 'warn');
+          return;
+        }
+        copyText(list.join('\n'), `Copied ${list.length} names to clipboard`);
+      });
+
+      // Export JSON
+      els.btnExportJson.addEventListener('click', () => {
+        const payload = JSON.stringify(entries, null, 2);
+        downloadFile(payload, 'name-bank-backup.json', 'application/json');
+        showToast('Exported JSON backup');
+      });
+
+      // Export TXT
+      els.btnExportTxt.addEventListener('click', () => {
+        const lines = entries.map(e => {
+          const status = e.used ? '[USED]' : '[AVAILABLE]';
+          return e.note ? `${e.name} ${status} - ${e.note}` : `${e.name}`;
+        });
+        downloadFile(lines.join('\n'), 'name-bank.txt', 'text/plain;charset=utf-8');
+        showToast('Exported TXT list');
+      });
+
+      // Import JSON / TXT
+      els.btnImportTrigger.addEventListener('click', () => els.fileImport.click());
+      els.fileImport.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const content = String(ev.target.result || '');
+            const existingLower = new Set(entries.map(item => item.name.toLowerCase()));
+            let added = 0;
+
+            if (file.name.toLowerCase().endsWith('.json')) {
+              const parsed = JSON.parse(content);
+              if (!Array.isArray(parsed)) throw new Error('Invalid JSON array');
+              parsed.forEach(item => {
+                const rawName = typeof item === 'string' ? item : item.name;
+                if (!rawName) return;
+                const formatted = toTitleCase(String(rawName));
+                if (!existingLower.has(formatted.toLowerCase())) {
+                  existingLower.add(formatted.toLowerCase());
+                  entries.push({
+                    id: generateId(),
+                    name: formatted,
+                    note: typeof item === 'object' && item.note ? String(item.note) : '',
+                    used: typeof item === 'object' ? Boolean(item.used) : false,
+                    createdAt: new Date().toISOString()
+                  });
+                  added++;
+                }
+              });
+            } else {
+              content
+                .split(/[\n,;]+/)
+                .map(s => s.trim())
+                .filter(Boolean)
+                .forEach(name => {
+                  const formatted = toTitleCase(name);
+                  if (!existingLower.has(formatted.toLowerCase())) {
+                    existingLower.add(formatted.toLowerCase());
+                    entries.push({
+                      id: generateId(),
+                      name: formatted,
+                      note: '',
+                      used: false,
+                      createdAt: new Date().toISOString()
+                    });
+                    added++;
+                  }
+                });
+            }
+
+            if (added > 0) {
+              saveToStorage();
+              renderAll();
+              showToast(`Imported ${added} new ${added === 1 ? 'name' : 'names'}`);
+            } else {
+              showToast('No new unique names found in file', 'warn');
+            }
+          } catch (err) {
+            showToast('Failed to import file. Check format.', 'error');
+          } finally {
+            els.fileImport.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Reset to Defaults
+      els.btnResetDefaults.addEventListener('click', () => {
+        openConfirm(
+          'Reset Name Bank',
+          'This will replace your current repository with the original 36 default names. Export a backup first if you want to keep your changes.',
+          () => {
+            entries = createDefaultEntries();
+            activeLetter = 'ALL';
+            activeStatus = 'all';
+            searchQuery = '';
+            els.searchInput.value = '';
+            els.clearSearchBtn.classList.add('hidden');
+            saveToStorage();
+            renderAll();
+            showToast('Reset to 36 default names', 'info');
+          },
+          'Reset Bank'
+        );
+      });
+
+      // Edit Note Modal Events
+      els.editModalClose.addEventListener('click', closeEditModal);
+      els.editModalCancel.addEventListener('click', closeEditModal);
+      els.editModal.addEventListener('click', e => {
+        if (e.target === els.editModal) closeEditModal();
+      });
+      els.editModalSave.addEventListener('click', () => {
+        const target = entries.find(item => item.id === editingId);
+        if (target) {
+          target.note = els.editNoteInput.value.trim();
+          saveToStorage();
+          renderGrid();
+          showToast(`Updated note for "${target.name}"`);
+        }
+        closeEditModal();
+      });
+
+      // Confirm Modal Events
+      els.confirmCancel.addEventListener('click', closeConfirm);
+      els.confirmModal.addEventListener('click', e => {
+        if (e.target === els.confirmModal) closeConfirm();
+      });
+      els.confirmOk.addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (typeof cb === 'function') cb();
+      });
+
+      // Close modals on Escape key
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (!els.editModal.classList.contains('hidden')) closeEditModal();
+          if (!els.confirmModal.classList.contains('hidden')) closeConfirm();
+        }
+      });
+
+      // Initialize
+      loadFromStorage();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
